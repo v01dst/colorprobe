@@ -6,9 +6,10 @@ import os
 import re
 import sys
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 __all__ = [
     "detect", "supports_color", "strip_ansi", "has_ansi", "style", "wrap",
+    "fg_rgb", "bg_rgb", "style_rgb",
     "LEVELS", "main", "__version__",
 ]
 
@@ -106,6 +107,45 @@ def style(text, name, level=None, env=None, stream=None):
     except KeyError:
         raise ValueError(f"unknown style {name!r} (expected one of {sorted(STYLES)})") from None
     return wrap(text, code, level=level, env=env, stream=stream)
+
+
+def _check_rgb(rgb):
+    try:
+        r, g, b = rgb
+    except (TypeError, ValueError):
+        raise ValueError(f"expected an (r, g, b) triple, got {rgb!r}") from None
+    for channel in (r, g, b):
+        if not isinstance(channel, int) or isinstance(channel, bool) or not 0 <= channel <= 255:
+            raise ValueError(f"RGB channel out of range 0-255: {channel!r}")
+    return r, g, b
+
+
+def fg_rgb(r, g=None, b=None):
+    """ANSI 24-bit foreground code for an (r, g, b) triple or 3 ints."""
+    if g is None and b is None:
+        r, g, b = _check_rgb(r)
+    else:
+        r, g, b = _check_rgb((r, g, b))
+    return f"38;2;{r};{g};{b}"
+
+
+def bg_rgb(r, g=None, b=None):
+    """ANSI 24-bit background code for an (r, g, b) triple or 3 ints."""
+    if g is None and b is None:
+        r, g, b = _check_rgb(r)
+    else:
+        r, g, b = _check_rgb((r, g, b))
+    return f"48;2;{r};{g};{b}"
+
+
+def style_rgb(text, fg=None, bg=None, level=None, env=None, stream=None):
+    """Wrap text in 24-bit RGB color codes (plain text when level is none)."""
+    codes = []
+    if fg is not None:
+        codes.append(fg_rgb(fg))
+    if bg is not None:
+        codes.append(bg_rgb(bg))
+    return wrap(text, *codes, level=level, env=env, stream=stream)
 
 
 def main(argv=None):

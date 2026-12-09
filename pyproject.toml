@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "colorprobe"
-version = "0.1.0"
+version = "0.2.0"
 description = "Detect terminal color support (NO_COLOR/FORCE_COLOR/TERM/tty) and handle ANSI escapes. Pure Python stdlib."
 readme = "README.md"
 requires-python = ">=3.9"

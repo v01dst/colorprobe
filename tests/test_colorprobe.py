@@ -61,6 +61,19 @@ class TestAnsiHandling(unittest.TestCase):
         with self.assertRaises(ValueError):
             style("hi", "sparkles", level="ansi16")
 
+    def test_rgb_styles(self):
+        from colorprobe import bg_rgb, fg_rgb, style_rgb
+        self.assertEqual(fg_rgb(255, 0, 128), "38;2;255;0;128")
+        self.assertEqual(fg_rgb((1, 2, 3)), "38;2;1;2;3")
+        self.assertEqual(bg_rgb(0, 0, 0), "48;2;0;0;0")
+        self.assertEqual(style_rgb("hi", fg=(255, 0, 0), level="truecolor"),
+                         "\x1b[38;2;255;0;0mhi\x1b[0m")
+        self.assertEqual(style_rgb("hi", fg=(255, 0, 0), level="none"), "hi")
+        with self.assertRaises(ValueError):
+            fg_rgb(256, 0, 0)
+        with self.assertRaises(ValueError):
+            fg_rgb((1, 2))
+
     def test_cli(self):
         out = io.StringIO()
         with redirect_stdout(out):
