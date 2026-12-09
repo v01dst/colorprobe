@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "colorprobe"
+version = "0.1.0"
+description = "Detect terminal color support (NO_COLOR/FORCE_COLOR/TERM/tty) and handle ANSI escapes. Pure Python stdlib."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "v01dst" }]
+keywords = ["terminal", "ansi", "color", "no-color", "cli"]
+classifiers = ["Programming Language :: Python :: 3", "License :: OSI Approved :: MIT License"]
+
+[project.scripts]
+colorprobe = "colorprobe:main"
+
+[tool.setuptools]
+py-modules = ["colorprobe"]
